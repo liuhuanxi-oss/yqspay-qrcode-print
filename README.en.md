@@ -4,6 +4,8 @@ Upload an existing payment QR image, add a store name, and download a printable 
 
 [Use online](https://liuhuanxi-oss.github.io/yqspay-qrcode-print/) · [中文](README.md) · [YQSPay](https://www.yqspay.com)
 
+For zero-install offline use, download `yqspay-qr-print-offline.html` from [Releases](https://github.com/liuhuanxi-oss/yqspay-qrcode-print/releases) and open it directly in a browser.
+
 - Single or two independent QR codes; automatic extraction from screenshots.
 - Store name, instructions, footer, three themes and optional YQSPay attribution.
 - 100×150 mm, A5 and A4 layouts; 300-DPI PNG with density metadata and exact-size PDF.

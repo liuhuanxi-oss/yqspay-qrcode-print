@@ -28,6 +28,10 @@ jobs:
         run: |
           node scripts/serve.mjs > /tmp/yqspay-print-server.log 2>&1 &
           npm run test:browser
+      - name: Standalone offline acceptance
+        env:
+          BROWSER_CHANNEL: chromium
+        run: TEST_URL="file://$PWD/dist/yqspay-qr-print-offline.html" npm run test:browser
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:

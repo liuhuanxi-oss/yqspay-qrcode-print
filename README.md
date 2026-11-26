@@ -4,6 +4,8 @@
 
 [在线制作](https://liuhuanxi-oss.github.io/yqspay-qrcode-print/) · [English](README.en.md) · [有钱收收款服务](https://www.yqspay.com/aggregate-payment?utm_source=github&utm_medium=free-tool&utm_campaign=yqspay-qrcode-print)
 
+也可在 [Releases](https://github.com/liuhuanxi-oss/yqspay-qrcode-print/releases) 下载 `yqspay-qr-print-offline.html`，双击即可离线使用，不需要安装 Node.js 或启动服务。
+
 ![有钱收收款码台卡制作器演示界面](docs/preview.png)
 
 ## 适合谁
