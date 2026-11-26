@@ -9,7 +9,7 @@ await mkdir(new URL('../dist/', import.meta.url), { recursive: true });
 await build({ entryPoints: [fileURLToPath(new URL('../src/app.js', import.meta.url))], bundle: true, platform: 'browser', format: 'esm', target: 'es2022', minify: true, legalComments: 'eof', outfile: fileURLToPath(new URL('../dist/app.js', import.meta.url)) });
 await copyFile(new URL('../index.html', import.meta.url), new URL('../dist/index.html', import.meta.url));
 await copyFile(new URL('../src/style.css', import.meta.url), new URL('../dist/style.css', import.meta.url));
-const notices = ['Third-party licenses for the bundled YQSPay QR Print application.'];
+const notices = ['YQSPay QR Print application license:\n' + await readFile(new URL('../LICENSE', import.meta.url), 'utf8'), '\nThird-party licenses for the bundled application.'];
 for (const name of ['jsqr', 'qrcode', 'pdf-lib', '@pdf-lib/standard-fonts', '@pdf-lib/upng', 'pako', 'tslib', 'dijkstrajs']) {
   let dir = dirname(require.resolve(name)), pkg;
   for (let depth = 0; depth < 6; depth++, dir = dirname(dir)) {
