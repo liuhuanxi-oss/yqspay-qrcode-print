@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import QRCode from 'qrcode';
+import jsQR from 'jsqr';
+import { PNG } from 'pngjs';
+import { papers, geometry, validateConfig, validatePayload, pngWithDpi } from '../src/core.js';
+const valid = () => ({ paper: 'card', theme: 'green', store: '好邻里便利店', subtitle: '感谢光临', footer: '谢谢', count: 1, branding: true });
+test('all paper dimensions match 300 DPI pixel geometry and physical PDF sizes', () => {
+  for (const key of Object.keys(papers)) {
+    for (const count of [1, 2]) {
+      const r = geometry(key, count); assert.equal(r.codes.length, count);
+      assert.ok(Math.abs(r.width / 300 * 25.4 - r.widthMm) < .05);
+      assert.ok(Math.abs(r.pdfWidth / 72 * 25.4 - r.widthMm) < .00001);
+      for (const code of r.codes) { assert.ok(code.x >= 0 && code.y >= 0 && code.x + code.size <= r.width && code.y + code.size < r.height * .82); }
+    }
+  }
+  assert.deepEqual([geometry('a4', 1).width, geometry('a4', 1).height], [2480, 3508]);
+});
+test('ASCII QR content is returned without trimming or URL rewriting', () => {
+  const payload = ' https://example.invalid/scan?a=001&b=A%2BB ';
+  assert.equal(validatePayload(payload), payload);
+  for (const bad of ['', null, '中文码', 'x\n', 'a'.repeat(2001)]) assert.throws(() => validatePayload(bad));
+});
+test('invalid print options and oversized or multiline text fail explicitly', () => {
+  for (const [key, value] of [['paper', '__proto__'], ['theme', 'unknown'], ['count', 3], ['store', ''], ['store', '店'.repeat(25)], ['subtitle', '请\n付款'], ['footer', 'a'.repeat(41)]]) { const c = valid(); c[key] = value; assert.throws(() => validateConfig(c)); }
+  assert.equal(validateConfig(valid()).store, '好邻里便利店');
+});
+test('PNG metadata declares 300 DPI, preserves pixels, and does not accumulate density chunks', async () => {
+  const raw = await QRCode.toBuffer('https://example.invalid/payment?order=001', { width: 400 });
+  const stamped = pngWithDpi(new Uint8Array(raw));
+  const parsed = PNG.sync.read(Buffer.from(stamped)); assert.equal(parsed.width, 400);
+  assert.equal(jsQR(new Uint8ClampedArray(parsed.data), parsed.width, parsed.height).data, 'https://example.invalid/payment?order=001');
+  const twice = pngWithDpi(stamped); assert.deepEqual(twice, stamped);
+  let offset = 8, count = 0;
+  while (offset + 12 <= twice.length) { const view = new DataView(twice.buffer, twice.byteOffset + offset); const n = view.getUint32(0); if (String.fromCharCode(...twice.subarray(offset + 4, offset + 8)) === 'pHYs') { assert.equal(view.getUint32(8), 11811); assert.equal(view.getUint32(12), 11811); assert.equal(twice[offset + 16], 1); count++; } offset += n + 12; }
+  assert.equal(count, 1); assert.throws(() => pngWithDpi(new Uint8Array([1, 2])));
+});

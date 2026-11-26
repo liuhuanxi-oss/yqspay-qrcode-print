@@ -1,0 +1,40 @@
+{
+  "name": "yqspay-qrcode-print",
+  "version": "0.1.0",
+  "description": "有钱收免费收款码台卡制作器 / Local-first printable payment QR signs",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs",
+    "test": "node --test",
+    "test:browser": "node scripts/browser-smoke.mjs"
+  },
+  "homepage": "https://liuhuanxi-oss.github.io/yqspay-qrcode-print/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/liuhuanxi-oss/yqspay-qrcode-print.git"
+  },
+  "keywords": [
+    "有钱收",
+    "yqspay",
+    "收款码",
+    "打印",
+    "qrcode",
+    "pdf",
+    "local-first"
+  ],
+  "dependencies": {
+    "jsqr": "1.4.0",
+    "pdf-lib": "1.17.1",
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.65.1",
+    "pngjs": "7.0.0"
+  }
+}
