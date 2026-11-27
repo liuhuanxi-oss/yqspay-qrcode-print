@@ -24,6 +24,10 @@ try {
   page.on('pageerror', e => errors.push(e.message)); page.on('console', e => { if (e.type() === 'error') consoleErrors.push(e.text()); });
   page.on('request', r => { if (!['data:', 'blob:'].includes(new URL(r.url()).protocol) && new URL(r.url()).origin !== origin) outside.push(r.url()); });
   await page.goto(base); assert.equal(await page.locator('#pdf').isDisabled(), true);
+  assert.equal(await page.locator('#store').inputValue(), '');
+  await page.locator('#demo').click(); await page.getByRole('status').filter({ hasText: '这是演示样张' }).waitFor();
+  assert.equal(await page.locator('#store').inputValue(), '');
+  await page.locator('#demo').click(); await page.getByRole('status').filter({ hasText: '请上传所需的收款码' }).waitFor();
   await page.locator('#store').fill('我的真实门店');
   await page.getByRole('button', { name: '先看一张演示样张' }).click(); await page.getByRole('status').filter({ hasText: '这是演示样张' }).waitFor();
   assert.equal(await page.locator('#store').inputValue(), '我的真实门店');
@@ -74,5 +78,5 @@ try {
   await page.setViewportSize({ width: 390, height: 844 }); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); await page.screenshot({ path: resolve(artifacts, 'mobile.png'), fullPage: true });
   assert.deepEqual(errors, []); assert.deepEqual(consoleErrors, []); assert.deepEqual(outside, []);
   await writeFile(resolve(artifacts, 'expected-qr.json'), JSON.stringify([payloadA, payloadB]));
-  console.log('Browser checks passed: demo preserves store/layout/uploads, real single-code export after demo, toggling demo preserves real codes, missing real second code blocks exports, screenshot recognition, all sizes/themes, PNG QR round-trip, PDF dimensions, invalid images, 390px layout, no external requests or console errors.');
+  console.log('Browser checks passed: no fictional default store, blank-store demo stays read-only, demo preserves store/layout/uploads, real single-code export after demo, missing real second code blocks exports, screenshot recognition, all sizes/themes, PNG QR round-trip, PDF dimensions, invalid images, 390px layout, no external requests or console errors.');
 } finally { await browser.close(); }

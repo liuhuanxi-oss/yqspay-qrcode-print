@@ -23,7 +23,8 @@ async function update() {
   message('正在生成台卡并核对二维码内容…');
   try {
     const codes = slots.map(slot => ({ payload: demo ? `https://example.invalid/yqspay-print-demo-${slot}` : state[slot].payload, label: $('label-' + slot).value }));
-    const card = await renderCard(settings, codes, demo);
+    const renderSettings = demo && !settings.store.trim() ? { ...settings, store: '示例门店' } : settings;
+    const card = await renderCard(renderSettings, codes, demo);
     if (version !== state.version) return;
     state.card = card; $('sheet').replaceChildren(card.canvas); card.canvas.setAttribute('aria-label', settings.store + '收款台卡预览'); card.canvas.setAttribute('role', 'img');
     $('pdf').disabled = state.exporting; $('png').disabled = state.exporting;
