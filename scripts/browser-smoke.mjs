@@ -24,9 +24,32 @@ try {
   page.on('pageerror', e => errors.push(e.message)); page.on('console', e => { if (e.type() === 'error') consoleErrors.push(e.text()); });
   page.on('request', r => { if (!['data:', 'blob:'].includes(new URL(r.url()).protocol) && new URL(r.url()).origin !== origin) outside.push(r.url()); });
   await page.goto(base); assert.equal(await page.locator('#pdf').isDisabled(), true);
+  await page.locator('#store').fill('我的真实门店');
   await page.getByRole('button', { name: '先看一张演示样张' }).click(); await page.getByRole('status').filter({ hasText: '这是演示样张' }).waitFor();
+  assert.equal(await page.locator('#store').inputValue(), '我的真实门店');
+  assert.equal(await page.locator('#count').inputValue(), '1');
+  assert.doesNotMatch(await page.locator('#info-a').innerText(), /虚构演示码/);
   await page.screenshot({ path: resolve(artifacts, 'desktop-demo.png'), fullPage: true });
   await page.locator('#file-a').setInputFiles({ name: '收款码截图.png', mimeType: 'image/png', buffer: PNG.sync.write(screenshot) }); await page.locator('#info-a').filter({ hasText: '已识别一个二维码' }).waitFor();
+  await page.getByRole('status').filter({ hasText: '台卡已生成' }).waitFor();
+  assert.equal(await page.locator('#store').inputValue(), '我的真实门店');
+  assert.equal(await page.locator('#count').inputValue(), '1');
+  // Critical user path: a demo must not leak a sample code into a real export.
+  const singleWait = page.waitForEvent('download'); await page.locator('#png').click();
+  const singleDownload = await singleWait; assert.ok(!singleDownload.suggestedFilename().includes('demo'));
+  const singlePath = resolve(artifacts, 'regression-single-after-demo.png'); await singleDownload.saveAs(singlePath);
+  const single = PNG.sync.read(await readFile(singlePath)), singleBox = geometry('card', 1).codes[0];
+  const singleCrop = new PNG({ width: singleBox.size, height: singleBox.size }); PNG.bitblt(single, singleCrop, singleBox.x, singleBox.y, singleBox.size, singleBox.size, 0, 0);
+  assert.equal(jsQR(new Uint8ClampedArray(singleCrop.data), singleCrop.width, singleCrop.height)?.data, payloadA);
+  await page.locator('#demo').click(); await page.getByRole('status').filter({ hasText: '这是演示样张' }).waitFor();
+  assert.match(await page.locator('#info-a').innerText(), /收款码截图/);
+  await page.locator('#demo').click(); await page.getByRole('status').filter({ hasText: '台卡已生成' }).waitFor();
+  await page.locator('#count').selectOption('2'); await page.getByRole('status').filter({ hasText: '请上传所需的收款码' }).waitFor();
+  assert.equal(await page.locator('#pdf').isDisabled(), true);
+  // Even viewing a two-code demo cannot satisfy a missing real second code.
+  await page.locator('#demo').click(); await page.getByRole('status').filter({ hasText: '这是演示样张' }).waitFor();
+  await page.locator('#demo').click(); await page.getByRole('status').filter({ hasText: '请上传所需的收款码' }).waitFor();
+  assert.equal(await page.locator('#png').isDisabled(), true);
   await page.locator('#file-b').setInputFiles({ name: '第二个收款码.png', mimeType: 'image/png', buffer: imageB }); await page.getByRole('status').filter({ hasText: '台卡已生成' }).waitFor();
   await page.locator('#store').fill('测试门店 · 不可收款'); await page.getByRole('status').filter({ hasText: '台卡已生成' }).waitFor();
   await page.locator('#paper').selectOption('a4'); await page.getByRole('status').filter({ hasText: '台卡已生成' }).waitFor();
@@ -45,10 +68,11 @@ try {
   await page.locator('#file-a').setInputFiles({ name: 'multi.png', mimeType: 'image/png', buffer: PNG.sync.write(multi) }); await page.getByRole('status').filter({ hasText: '多个二维码' }).waitFor(); assert.equal(await page.locator('#png').isDisabled(), true);
   await page.locator('#file-a').setInputFiles({ name: 'code.png', mimeType: 'image/png', buffer: imageA }); await page.getByRole('status').filter({ hasText: '台卡已生成' }).waitFor();
   await page.locator('#store').fill(''); await page.getByRole('status').filter({ hasText: '请填写店名' }).waitFor(); assert.equal(await page.locator('#pdf').isDisabled(), true);
+  await page.locator('#store').fill('测试门店 · 不可收款');
   await page.getByRole('button', { name: '先看一张演示样张' }).click(); await page.getByRole('status').filter({ hasText: '这是演示样张' }).waitFor();
   await page.screenshot({ path: resolve(artifacts, 'desktop.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 }); assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); await page.screenshot({ path: resolve(artifacts, 'mobile.png'), fullPage: true });
   assert.deepEqual(errors, []); assert.deepEqual(consoleErrors, []); assert.deepEqual(outside, []);
   await writeFile(resolve(artifacts, 'expected-qr.json'), JSON.stringify([payloadA, payloadB]));
-  console.log('Browser checks passed: screenshot recognition, single/dual layouts, all sizes and themes, 300-DPI PNG with QR round-trip, exact-size PDF, branding toggle, blank/multiple-QR rejection, stale downloads blocked, empty store validation, 390px layout, no external requests or console errors.');
+  console.log('Browser checks passed: demo preserves store/layout/uploads, real single-code export after demo, toggling demo preserves real codes, missing real second code blocks exports, screenshot recognition, all sizes/themes, PNG QR round-trip, PDF dimensions, invalid images, 390px layout, no external requests or console errors.');
 } finally { await browser.close(); }

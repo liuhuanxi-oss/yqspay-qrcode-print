@@ -1,6 +1,6 @@
 {
   "name": "yqspay-qrcode-print",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "有钱收免费收款码台卡制作器 / Local-first printable payment QR signs",
   "type": "module",
   "license": "MIT",
