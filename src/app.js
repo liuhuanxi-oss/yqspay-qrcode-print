@@ -1,4 +1,6 @@
-import { renderCard, recognizeFile, qrCanvas, pdfBytes, pngBytes } from './render.js';
+import { renderCard } from './render.js';
+import { recognizeFile } from './qr-image.js';
+import { pdfBytes, pngBytes } from './document.js';
 import { papers, themes, geometry, PRINT_DPI, layouts, codeLabels, textFields } from './core.js';
 const $ = id => document.getElementById(id);
 function fillOptions(id, entries) {
@@ -84,5 +86,5 @@ async function exportCard(format) {
   finally { state.exporting = false; $('pdf').disabled = !state.card; $('png').disabled = !state.card; }
 }
 $('pdf').addEventListener('click', () => exportCard('pdf')); $('png').addEventListener('click', () => exportCard('png'));
-// Only exposed in source imports used by tests; user payloads are never logged or persisted.
-export { qrCanvas };
+// Retain the previous named entry export without duplicating its implementation.
+export { qrCanvas } from './qr-image.js';

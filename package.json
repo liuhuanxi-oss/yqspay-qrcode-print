@@ -11,7 +11,8 @@
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs && node scripts/serve.mjs",
     "test": "node --test",
-    "test:browser": "node scripts/browser-smoke.mjs"
+    "test:browser": "node scripts/browser-smoke.mjs",
+    "check:architecture": "node scripts/check-architecture.mjs"
   },
   "homepage": "https://liuhuanxi-oss.github.io/yqspay-qrcode-print/",
   "repository": {
@@ -33,6 +34,7 @@
     "qrcode": "1.5.4"
   },
   "devDependencies": {
+    "acorn": "8.19.0",
     "esbuild": "0.28.2",
     "playwright": "1.65.1",
     "pngjs": "7.0.0"
