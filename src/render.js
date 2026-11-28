@@ -1,7 +1,7 @@
 import QRCode from 'qrcode';
 import jsQR from 'jsqr';
 import { PDFDocument } from 'pdf-lib';
-import { validateConfig, validatePayload, geometry, themes, pngWithDpi } from './core.js';
+import { validateConfig, validatePayload, geometry, themes, pngWithDpi, codeLabels } from './core.js';
 export function decode(canvas) {
   const pixels = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, canvas.width, canvas.height);
   return jsQR(pixels.data, pixels.width, pixels.height, { inversionAttempts: 'attemptBoth' });
@@ -74,7 +74,7 @@ function fitted(ctx, text, x, y, width, maxSize, color, weight = '500') {
 }
 export async function renderCard(input, codes, demo = false) {
   const config = validateConfig(input), layout = geometry(config.paper, config.count), theme = themes[config.theme];
-  if (codes.length !== config.count || codes.some(c => !c?.payload || !['微信收款', '支付宝收款', '扫码付款'].includes(c.label))) throw new Error('请先上传所需的收款码。');
+  if (codes.length !== config.count || codes.some(c => !c?.payload || !codeLabels.includes(c.label))) throw new Error('请先上传所需的收款码。');
   const card = document.createElement('canvas'); card.width = layout.width; card.height = layout.height;
   const ctx = card.getContext('2d', { willReadFrequently: true }), w = card.width, h = card.height;
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);

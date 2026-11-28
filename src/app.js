@@ -1,6 +1,23 @@
 import { renderCard, recognizeFile, qrCanvas, pdfBytes, pngBytes } from './render.js';
-import { papers, geometry } from './core.js';
+import { papers, themes, geometry, PRINT_DPI, layouts, codeLabels, textFields } from './core.js';
 const $ = id => document.getElementById(id);
+function fillOptions(id, entries) {
+  const select = $(id); select.replaceChildren();
+  for (const [value, title] of entries) {
+    const option = document.createElement('option'); option.value = value; option.textContent = title; select.append(option);
+  }
+}
+fillOptions('count', Object.entries(layouts));
+fillOptions('paper', Object.entries(papers).map(([key, spec]) => [key, key === 'card' ? `${spec.name}台卡` : `${spec.name}（${spec.widthMm} × ${spec.heightMm} 毫米）`]));
+fillOptions('theme', Object.entries(themes).map(([key, spec]) => [key, spec.name]));
+for (const [index, slot] of ['a', 'b'].entries()) {
+  const selected = codeLabels[index];
+  fillOptions('label-' + slot, [selected, ...codeLabels.filter(label => label !== selected)].map(label => [label, label]));
+}
+for (const [name, spec] of Object.entries(textFields)) { $(name).maxLength = spec.max; $(name).required = spec.required; }
+for (const element of document.querySelectorAll('[data-print-dpi]')) element.textContent = PRINT_DPI;
+$('dimensions').textContent = `${papers[$('paper').value].name} / ${PRINT_DPI} DPI`;
+
 const state = { a: null, b: null, card: null, version: 0, exporting: false, mode: 'real', requests: { a: 0, b: 0 } };
 function setMode(mode) {
   state.mode = mode;
@@ -16,7 +33,7 @@ function clearPreview() {
 async function update() {
   const version = ++state.version; clearPreview(); const settings = config();
   $('second').hidden = settings.count === 1;
-  const geo = geometry(settings.paper, settings.count); $('dimensions').textContent = `${papers[settings.paper].name} / ${geo.width} × ${geo.height} 像素 / 300 DPI`;
+  const geo = geometry(settings.paper, settings.count); $('dimensions').textContent = `${papers[settings.paper].name} / ${geo.width} × ${geo.height} 像素 / ${PRINT_DPI} DPI`;
   const slots = settings.count === 1 ? ['a'] : ['a', 'b'];
   const demo = state.mode === 'demo';
   if (!demo && slots.some(slot => !state[slot])) { message('请上传所需的收款码。'); return; }
