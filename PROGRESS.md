@@ -17,3 +17,12 @@ No original main checkout, release or production page is modified. Peer review/i
 App now calls qr-image.js for recognition, render.js for poster composition and document.js for PNG/PDF bytes. Old implementations were removed from render.js; its existing named exports remain references to the canonical functions, verified by an identity contract test. No parallel algorithm or data cache was introduced.
 
 An AST audit assigns every runtime file an owner, limits third-party imports to image/document adapters, forbids platform globals in domain, and checks missing/computed imports and cycles. Legacy render exports explain the poster-to-document re-export edge; no reverse edge is allowed. Final evidence: 14 Node tests, architecture audit and build pass. Served and standalone-offline browser acceptance pass; A4 output pixels match the original baseline exactly. Both QR codes decoded from the rendered PDF match the uploaded synthetic payloads. A specific guard permits legacy poster re-exports but rejects document I/O imports inside poster logic. Independent peer review/integration remain pending.
+
+## Reviewable delivery
+
+- 81a9647: canonical print specification and all UI/render consumers migrated.
+- 5dc758c: full image/poster/document implementation migration, named-export identity contract and AST guards.
+- Draft PR: https://github.com/liuhuanxi-oss/yqspay-qrcode-print/pull/1
+- Linux CI for 5dc758c passed: core tests, build, served browser acceptance and standalone offline acceptance. Deployment is intentionally skipped for a PR. Evidence: https://github.com/liuhuanxi-oss/yqspay-qrcode-print/actions/runs/46165220627
+
+Independent peer review and integration remain pending; CI is not counted as peer review. The split calculator isolated checkout is now attached at C:/Users/MLTZ/.codex/worktrees/split-calculator-architecture/yqspay-split-calculator, branch refactor/site-and-style; its existing 15 Node tests pass before migration.
