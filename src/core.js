@@ -4,8 +4,16 @@ export const codeLabels = Object.freeze(['微信收款', '支付宝收款', '扫
 export const textFields = Object.freeze(Object.fromEntries([
   ['store', '店名', 24, true], ['subtitle', '提示语', 36, false], ['footer', '底部文字', 40, false]
 ].map(([name, title, max, required]) => [name, Object.freeze({ title, max, required })])));
-export const papers = Object.freeze({ card: { name: '10 × 15 厘米', widthMm: 100, heightMm: 150 }, a5: { name: 'A5', widthMm: 148, heightMm: 210 }, a4: { name: 'A4', widthMm: 210, heightMm: 297 } });
-export const themes = Object.freeze({ green: { name: '清爽绿', accent: '#087b55', light: '#edf7f2' }, red: { name: '有钱收红', accent: '#b9392e', light: '#fdf2ef' }, ink: { name: '黑白省墨', accent: '#202020', light: '#f4f4f4' } });
+export const papers = Object.freeze({
+  card: Object.freeze({ name: '10 × 15 厘米', widthMm: 100, heightMm: 150 }),
+  a5: Object.freeze({ name: 'A5', widthMm: 148, heightMm: 210 }),
+  a4: Object.freeze({ name: 'A4', widthMm: 210, heightMm: 297 })
+});
+export const themes = Object.freeze({
+  green: Object.freeze({ name: '清爽绿', accent: '#087b55', light: '#edf7f2' }),
+  red: Object.freeze({ name: '有钱收红', accent: '#b9392e', light: '#fdf2ef' }),
+  ink: Object.freeze({ name: '黑白省墨', accent: '#202020', light: '#f4f4f4' })
+});
 export function validatePayload(text) {
   if (typeof text !== 'string' || !text.length || text.length > 2000 || !/^[\x20-\x7e]+$/.test(text)) throw new Error('暂不支持这类二维码内容。请上传支付应用保存的普通收款码图片（ASCII 内容，最多 2000 字符）。');
   return text; // Never trim, append tracking, follow or rewrite the original payload.

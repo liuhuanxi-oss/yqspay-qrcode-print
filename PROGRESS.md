@@ -34,3 +34,7 @@ Browser audit confirmed real uploaded payloads and demo-derived previews remain 
 ## B08: reproducible and clean QR distribution
 
 A regression seeded obsolete.js and synthetic .env and reproduced both surviving the old build. Build now verifies/cleans the exact project dist and validates outputs against one manifest shared with the HTTP adapter. The old server path list/MIME extension map/port default are removed. The four original server routes and standalone offline artifact contract are retained. A new independent real-build/HTTP test proves stale exclusion, identical bytes across two builds, public bytes/MIME/security headers and private/unlisted 404s. All 15 Node tests pass. CI includes served and standalone business/state checks. Independent peer review/integration remain pending.
+
+## Shared specification follow-up
+
+Caller audit found no paper/theme record writers. Both exported dictionaries had only shallow freezes, leaving a shared mutable path that could affect later renders. Nested records are now frozen directly (ADR 0005), retaining all values and caller-owned returned geometry. A regression reproduced the missing freeze before implementation. All 16 Node tests, build and served business/state browser suites pass locally; the new CI head still needs validation of served/offline paths. This is an enforcement of fixed supported print choices, not a new customization API.

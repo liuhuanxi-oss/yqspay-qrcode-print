@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import QRCode from 'qrcode';
 import jsQR from 'jsqr';
 import { PNG } from 'pngjs';
-import { papers, PRINT_DPI, layouts, codeLabels, textFields, geometry, validateConfig, validatePayload, pngWithDpi } from '../src/core.js';
+import { papers, themes, PRINT_DPI, layouts, codeLabels, textFields, geometry, validateConfig, validatePayload, pngWithDpi } from '../src/core.js';
 const valid = () => ({ paper: 'card', theme: 'green', store: '好邻里便利店', subtitle: '感谢光临', footer: '谢谢', count: 1, branding: true });
 test('all paper dimensions match 300 DPI pixel geometry and physical PDF sizes', () => {
   for (const key of Object.keys(papers)) {
@@ -50,4 +50,14 @@ test('canonical print specification preserves public choices, strict count types
 
 test('text validation keeps original error precedence when several fields are invalid', () => {
   assert.throws(() => validateConfig({ ...valid(), store: '', subtitle: 'x'.repeat(37) }), /提示语最多 36/);
+});
+
+test('paper and theme records cannot mutate the shared print specification', () => {
+  const before = geometry('card', 1);
+  for (const spec of [...Object.values(papers), ...Object.values(themes)]) assert.equal(Object.isFrozen(spec), true);
+  assert.throws(() => { papers.card.widthMm = 200; }, TypeError);
+  assert.throws(() => { themes.green.accent = '#000000'; }, TypeError);
+  assert.deepEqual(geometry('card', 1), before);
+  const local = geometry('card', 1); local.widthMm = 200;
+  assert.deepEqual(geometry('card', 1), before, 'derived geometry belongs to its caller');
 });
