@@ -42,3 +42,9 @@ Caller audit found no paper/theme record writers. Both exported dictionaries had
 ## Independent review remediation
 
 Read-only review verified a domain image/file/canvas API guard gap and a pre-existing pending-upload failure overwriting a newer demo status. Guard exclusions and negative fixtures now cover those APIs in all tools. QR retains current slot error details but updates shared preview status only for a currently required real slot. Two deterministic cases reproduce/protect demo and hidden-second-slot previews; all nine controlled state scenarios pass in served and standalone offline versions. All 17 Node tests, build and original served business acceptance pass locally. Independent follow-up and complete new Linux CI are pending; no payload/layout/schema change.
+
+## Final isolated delivery
+
+Independent reviewer follow-up confirmed both QR findings closed with no further concrete issue: image/file/canvas API ownership is guarded and unrelated pending upload failures preserve the active preview's status. Reviewer independently passed 8 architecture tests and syntax checks. Final code 3773e4e passed Linux CI 46263152997: 17 Node tests, build, served and standalone-offline full business acceptance and all nine deterministic state scenarios. Windows served business/state and offline state rechecks also passed. No code changed after that review/CI; this final batch updates documentation only.
+
+The full three-repository acceptance matrix and completed task pool are maintained in reconciliation draft PR #1 under docs/governance-acceptance.md, docs/governance-review.md and docs/governance-backlog.md. All five cross-repository independent review findings are closed; 70 Node tests pass across the tools. Current high-value governance is converged. Original main remains clean at c69a2a9. Per user instruction, this draft remains unmerged and no publication/deployment is performed. Independent sub-agent review is not human GitHub approval.
