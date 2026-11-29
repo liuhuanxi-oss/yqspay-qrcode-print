@@ -90,6 +90,35 @@ try {
     assert.equal(await page.locator('#png').isDisabled(), false);
     await page.close();
   }
+  {
+    const page = await open();
+    await page.locator('#file-a').setInputFiles(file('slow-demo.png'));
+    await page.waitForFunction(() => probe.reads.has('slow-demo.png'));
+    await page.locator('#demo').click(); await page.getByRole('status').filter({ hasText: '这是演示样张' }).waitFor();
+    const message = await page.locator('#message').textContent();
+    await page.evaluate(() => probe.finishRead('slow-demo.png', true)); await flush(page);
+    assert.equal(await page.locator('#message').textContent(), message, 'a pending real upload does not own the demo preview status');
+    assert.equal(await page.locator('#png').isDisabled(), false);
+    assert.match(await page.locator('#info-a').textContent(), /obsolete image failure/);
+    await page.close();
+  }
+  {
+    const page = await open();
+    await page.locator('#store').fill('状态回归门店');
+    await page.locator('#file-a').setInputFiles(file('real.png'));
+    await page.getByRole('status').filter({ hasText: '台卡已生成' }).waitFor();
+    await page.locator('#count').selectOption('2');
+    await page.locator('#file-b').setInputFiles(file('slow-hidden.png'));
+    await page.waitForFunction(() => probe.reads.has('slow-hidden.png'));
+    await page.locator('#count').selectOption('1');
+    await page.getByRole('status').filter({ hasText: '台卡已生成' }).waitFor();
+    const message = await page.locator('#message').textContent();
+    await page.evaluate(() => probe.finishRead('slow-hidden.png', true)); await flush(page);
+    assert.equal(await page.locator('#message').textContent(), message, 'a hidden optional slot does not own the active real preview status');
+    assert.equal(await page.locator('#png').isDisabled(), false);
+    assert.match(await page.locator('#info-b').textContent(), /obsolete image failure/);
+    await page.close();
+  }
   assert.deepEqual(errors, []);
-  console.log('State checks passed: newest upload wins; removed uploads cannot restore a preview; obsolete export success/failure never downloads; old export failures preserve the new preview; active export failures permit retry.');
+  console.log('State checks passed: demo/hidden-slot upload failures preserve the active preview status; newest upload wins; removed uploads cannot restore a preview; obsolete export success/failure never downloads; old export failures preserve the new preview; active export failures permit retry.');
 } finally { await browser.close(); }

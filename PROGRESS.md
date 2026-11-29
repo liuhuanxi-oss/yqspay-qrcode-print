@@ -38,3 +38,7 @@ A regression seeded obsolete.js and synthetic .env and reproduced both surviving
 ## Shared specification follow-up
 
 Caller audit found no paper/theme record writers. Both exported dictionaries had only shallow freezes, leaving a shared mutable path that could affect later renders. Nested records are now frozen directly (ADR 0005), retaining all values and caller-owned returned geometry. A regression reproduced the missing freeze before implementation. All 16 Node tests, build and served business/state browser suites pass locally; the new CI head still needs validation of served/offline paths. This is an enforcement of fixed supported print choices, not a new customization API.
+
+## Independent review remediation
+
+Read-only review verified a domain image/file/canvas API guard gap and a pre-existing pending-upload failure overwriting a newer demo status. Guard exclusions and negative fixtures now cover those APIs in all tools. QR retains current slot error details but updates shared preview status only for a currently required real slot. Two deterministic cases reproduce/protect demo and hidden-second-slot previews; all nine controlled state scenarios pass in served and standalone offline versions. All 17 Node tests, build and original served business acceptance pass locally. Independent follow-up and complete new Linux CI are pending; no payload/layout/schema change.

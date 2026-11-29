@@ -60,7 +60,13 @@ for (const slot of ['a', 'b']) {
     try {
       const payload = await recognizeFile(file); if (request !== state.requests[slot]) return;
       state[slot] = { payload }; $('info-' + slot).textContent = `${file.name} · 已识别一个二维码`; $('remove-' + slot).hidden = false; await update();
-    } catch (error) { if (request === state.requests[slot]) { $('info-' + slot).textContent = '未识别成功，请重新上传'; message(error.message, true); } }
+    } catch (error) {
+      if (request === state.requests[slot]) {
+        $('info-' + slot).textContent = `未识别成功，请重新上传：${error.message}`;
+        // A real upload cannot replace a demo or an unrelated single-code preview's status.
+        if (state.mode === 'real' && (slot === 'a' || config().count === 2)) message(error.message, true);
+      }
+    }
   });
   $('remove-' + slot).addEventListener('click', () => { setMode('real'); state.requests[slot]++; state[slot] = null; $('file-' + slot).value = ''; $('info-' + slot).textContent = '尚未上传'; $('remove-' + slot).hidden = true; update(); });
 }

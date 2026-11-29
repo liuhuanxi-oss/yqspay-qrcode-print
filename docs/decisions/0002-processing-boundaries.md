@@ -9,3 +9,5 @@ The original render.js named exports are an existing source-module contract and 
 Deletion test: removing the image or document module would spread decoder/PDF-library details back into poster/UI. Neither module merely forwards a call: each encloses a complete algorithm and platform boundary. No runtime framework is introduced.
 
 Acorn is development-only. AST ownership and allowed imports are the canonical architecture policy; negative fixtures verify rejection and an actual-project check runs under npm test/CI. This is architecture lint, not a security sandbox. Full browser/PNG/PDF and offline tests remain the behavioral acceptance.
+
+Independent review follow-up: explicit domain platform exclusions now include browser image/file/canvas globals such as createImageBitmap, Image, FileReader and OffscreenCanvas. Negative fixtures prevent recognition/canvas work drifting back into core. This is an enforceable development policy, not an exhaustive security sandbox.

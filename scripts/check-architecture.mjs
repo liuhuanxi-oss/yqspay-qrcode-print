@@ -14,7 +14,7 @@ const allowedLayers = {
   browser: ['domain', 'image', 'document', 'poster', 'browser']
 };
 const allowedPackages = { image: ['qrcode', 'jsqr'], document: ['pdf-lib'] };
-const platformNames = new Set(['window', 'document', 'globalThis', 'self', 'global', 'navigator', 'location', 'process', 'Buffer', 'fetch', 'localStorage', 'sessionStorage', 'indexedDB', 'caches', 'Worker', 'WebSocket', 'XMLHttpRequest', 'require', 'eval', 'Function']);
+const platformNames = new Set(['window', 'document', 'globalThis', 'self', 'global', 'navigator', 'location', 'process', 'Buffer', 'fetch', 'localStorage', 'sessionStorage', 'indexedDB', 'caches', 'Worker', 'WebSocket', 'XMLHttpRequest', 'createImageBitmap', 'Image', 'ImageBitmap', 'FileReader', 'OffscreenCanvas', 'HTMLCanvasElement', 'File', 'Blob', 'require', 'eval', 'Function']);
 
 export function auditModules(sources, owners = ownership) {
   const errors = [], graph = new Map();

@@ -28,3 +28,9 @@ test('poster compatibility re-exports do not authorize document I/O inside layou
   assert.deepEqual(auditModules({ 'src/render.js': "export {pdfBytes} from './document.js'", 'src/document.js': 'export const pdfBytes = () => {}' }), []);
   assert.match(auditModules({ 'src/render.js': "import {pdfBytes} from './document.js'", 'src/document.js': 'export const pdfBytes = () => {}' }).join(' '), /cannot perform document I\/O/);
 });
+
+test('domain cannot own browser image, file or canvas APIs', () => {
+  for (const source of ['createImageBitmap(file)', 'new Image()', 'new ImageBitmap()', 'new FileReader()', 'new OffscreenCanvas(1, 1)', 'HTMLCanvasElement.prototype', 'new File([], "x")', 'new Blob([])']) {
+    assert.match(auditModules({ 'src/core.js': source }).join(' '), /domain cannot reference platform identifier/, source);
+  }
+});
