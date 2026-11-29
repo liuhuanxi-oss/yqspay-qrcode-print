@@ -1,6 +1,25 @@
-import { renderCard, recognizeFile, qrCanvas, pdfBytes, pngBytes } from './render.js';
-import { papers, geometry } from './core.js';
+import { renderCard } from './render.js';
+import { recognizeFile } from './qr-image.js';
+import { pdfBytes, pngBytes } from './document.js';
+import { papers, themes, geometry, PRINT_DPI, layouts, codeLabels, textFields } from './core.js';
 const $ = id => document.getElementById(id);
+function fillOptions(id, entries) {
+  const select = $(id); select.replaceChildren();
+  for (const [value, title] of entries) {
+    const option = document.createElement('option'); option.value = value; option.textContent = title; select.append(option);
+  }
+}
+fillOptions('count', Object.entries(layouts));
+fillOptions('paper', Object.entries(papers).map(([key, spec]) => [key, key === 'card' ? `${spec.name}台卡` : `${spec.name}（${spec.widthMm} × ${spec.heightMm} 毫米）`]));
+fillOptions('theme', Object.entries(themes).map(([key, spec]) => [key, spec.name]));
+for (const [index, slot] of ['a', 'b'].entries()) {
+  const selected = codeLabels[index];
+  fillOptions('label-' + slot, [selected, ...codeLabels.filter(label => label !== selected)].map(label => [label, label]));
+}
+for (const [name, spec] of Object.entries(textFields)) { $(name).maxLength = spec.max; $(name).required = spec.required; }
+for (const element of document.querySelectorAll('[data-print-dpi]')) element.textContent = PRINT_DPI;
+$('dimensions').textContent = `${papers[$('paper').value].name} / ${PRINT_DPI} DPI`;
+
 const state = { a: null, b: null, card: null, version: 0, exporting: false, mode: 'real', requests: { a: 0, b: 0 } };
 function setMode(mode) {
   state.mode = mode;
@@ -16,7 +35,7 @@ function clearPreview() {
 async function update() {
   const version = ++state.version; clearPreview(); const settings = config();
   $('second').hidden = settings.count === 1;
-  const geo = geometry(settings.paper, settings.count); $('dimensions').textContent = `${papers[settings.paper].name} / ${geo.width} × ${geo.height} 像素 / 300 DPI`;
+  const geo = geometry(settings.paper, settings.count); $('dimensions').textContent = `${papers[settings.paper].name} / ${geo.width} × ${geo.height} 像素 / ${PRINT_DPI} DPI`;
   const slots = settings.count === 1 ? ['a'] : ['a', 'b'];
   const demo = state.mode === 'demo';
   if (!demo && slots.some(slot => !state[slot])) { message('请上传所需的收款码。'); return; }
@@ -41,7 +60,13 @@ for (const slot of ['a', 'b']) {
     try {
       const payload = await recognizeFile(file); if (request !== state.requests[slot]) return;
       state[slot] = { payload }; $('info-' + slot).textContent = `${file.name} · 已识别一个二维码`; $('remove-' + slot).hidden = false; await update();
-    } catch (error) { if (request === state.requests[slot]) { $('info-' + slot).textContent = '未识别成功，请重新上传'; message(error.message, true); } }
+    } catch (error) {
+      if (request === state.requests[slot]) {
+        $('info-' + slot).textContent = `未识别成功，请重新上传：${error.message}`;
+        // A real upload cannot replace a demo or an unrelated single-code preview's status.
+        if (state.mode === 'real' && (slot === 'a' || config().count === 2)) message(error.message, true);
+      }
+    }
   });
   $('remove-' + slot).addEventListener('click', () => { setMode('real'); state.requests[slot]++; state[slot] = null; $('file-' + slot).value = ''; $('info-' + slot).textContent = '尚未上传'; $('remove-' + slot).hidden = true; update(); });
 }
@@ -63,9 +88,11 @@ async function exportCard(format) {
     if (version !== state.version || state.card !== card) { message('设置已变更，请等待新预览生成后重新下载。'); return; }
     save(bytes, format === 'pdf' ? 'application/pdf' : 'image/png', `yqspay-${card.demo ? 'demo-' : ''}payment-sign-${card.layout.widthMm}x${card.layout.heightMm}.${format}`);
     message(card.demo ? '演示样张已下载，不可用于收款。' : '文件已下载，打印前请试扫确认收款方。');
-  } catch (error) { message(`导出失败：${error.message}`, true); }
+  } catch (error) {
+    if (version === state.version && state.card === card) message(`导出失败：${error.message}`, true);
+  }
   finally { state.exporting = false; $('pdf').disabled = !state.card; $('png').disabled = !state.card; }
 }
 $('pdf').addEventListener('click', () => exportCard('pdf')); $('png').addEventListener('click', () => exportCard('png'));
-// Only exposed in source imports used by tests; user payloads are never logged or persisted.
-export { qrCanvas };
+// Retain the previous named entry export without duplicating its implementation.
+export { qrCanvas } from './qr-image.js';

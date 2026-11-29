@@ -24,6 +24,14 @@ try {
   page.on('pageerror', e => errors.push(e.message)); page.on('console', e => { if (e.type() === 'error') consoleErrors.push(e.text()); });
   page.on('request', r => { if (!['data:', 'blob:'].includes(new URL(r.url()).protocol) && new URL(r.url()).origin !== origin) outside.push(r.url()); });
   await page.goto(base); assert.equal(await page.locator('#pdf').isDisabled(), true);
+  assert.deepEqual(await page.locator('#paper option').evaluateAll(options => options.map(o => o.value)), ['card', 'a5', 'a4']);
+  assert.deepEqual(await page.locator('#count option').evaluateAll(options => options.map(o => o.value)), ['1', '2']);
+  assert.deepEqual(await page.locator('#label-b option').allTextContents(), ['支付宝收款', '微信收款', '扫码付款']);
+  for (const [id, limit] of [['store', 24], ['subtitle', 36], ['footer', 40]]) {
+    assert.equal(await page.locator('#' + id).evaluate(input => input.maxLength), limit);
+    assert.equal(await page.locator('#' + id).evaluate(input => input.required), id === 'store');
+  }
+
   assert.equal(await page.locator('#store').inputValue(), '');
   await page.locator('#demo').click(); await page.getByRole('status').filter({ hasText: '这是演示样张' }).waitFor();
   assert.equal(await page.locator('#store').inputValue(), '');
