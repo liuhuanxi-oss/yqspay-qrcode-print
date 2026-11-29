@@ -26,3 +26,7 @@ An AST audit assigns every runtime file an owner, limits third-party imports to 
 - Linux CI for 5dc758c passed: core tests, build, served browser acceptance and standalone offline acceptance. Deployment is intentionally skipped for a PR. Evidence: https://github.com/liuhuanxi-oss/yqspay-qrcode-print/actions/runs/46165220627
 
 Independent peer review and integration remain pending; CI is not counted as peer review. The split calculator isolated checkout is now attached at C:/Users/MLTZ/.codex/worktrees/split-calculator-architecture/yqspay-split-calculator, branch refactor/site-and-style; its existing 15 Node tests pass before migration.
+
+## B07: QR session and export lifecycle
+
+Browser audit confirmed real uploaded payloads and demo-derived previews remain separate; per-slot request counters and preview versions serve different cancellation scopes. A real Edge reproduction showed an obsolete PNG encoding failure overwrote a newer preview message. Export error handling now verifies captured version/card identity, preserving current failures and export-lock recovery. All 14 Node tests, build, seven deterministic state scenarios and full business browser acceptance pass in both served and single-file offline versions. Both browser suites are included in CI. No new runtime abstraction, payload rewrite, layout or public API change. ADR 0003 records ownership and alternatives. Independent peer review/integration remain pending.

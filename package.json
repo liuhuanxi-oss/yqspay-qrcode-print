@@ -12,6 +12,7 @@
     "dev": "node scripts/build.mjs && node scripts/serve.mjs",
     "test": "node --test",
     "test:browser": "node scripts/browser-smoke.mjs",
+    "test:state": "node scripts/browser-state.mjs",
     "check:architecture": "node scripts/check-architecture.mjs"
   },
   "homepage": "https://liuhuanxi-oss.github.io/yqspay-qrcode-print/",

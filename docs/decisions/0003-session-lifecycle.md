@@ -1,0 +1,7 @@
+# ADR 0003: Async state remains owned by the browser session
+
+Uploaded real payloads, explicit demo/real mode, preview version and export lock have distinct roles. Inputs invalidate the preview version; per-slot counters cancel replaced or removed uploads; demo rendering derives fictional payloads without mutating real uploads; exports capture both card identity and version. Keep these in the existing browser owner rather than adding a store or forwarding controller.
+
+Observed failure: start a PNG export, change theme and finish a newer preview, then fail the old canvas encoding. The obsolete failure replaced the current preview message. Export failure now checks the same version/card identity already used for successful export. Current export errors still display and release the lock for retry. Existing stale-success cancellation messaging is preserved, and neither stale success nor failure downloads a file.
+
+Seven deterministic browser scenarios cover replaced upload success/failure, removal after replacement, old export success/failure after a new preview, and active export failure recovery. Real bitmap/toBlob boundaries are delayed explicitly in tests; no production hooks or sleeps are added. Served and standalone offline versions both run these checks plus the existing full QR/PDF/PNG acceptance. Rendering, payload bytes, public exports and demo isolation contracts are unchanged.

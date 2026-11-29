@@ -82,7 +82,9 @@ async function exportCard(format) {
     if (version !== state.version || state.card !== card) { message('设置已变更，请等待新预览生成后重新下载。'); return; }
     save(bytes, format === 'pdf' ? 'application/pdf' : 'image/png', `yqspay-${card.demo ? 'demo-' : ''}payment-sign-${card.layout.widthMm}x${card.layout.heightMm}.${format}`);
     message(card.demo ? '演示样张已下载，不可用于收款。' : '文件已下载，打印前请试扫确认收款方。');
-  } catch (error) { message(`导出失败：${error.message}`, true); }
+  } catch (error) {
+    if (version === state.version && state.card === card) message(`导出失败：${error.message}`, true);
+  }
   finally { state.exporting = false; $('pdf').disabled = !state.card; $('png').disabled = !state.card; }
 }
 $('pdf').addEventListener('click', () => exportCard('pdf')); $('png').addEventListener('click', () => exportCard('png'));
